@@ -1,5 +1,5 @@
 (() => {
-  const SCRIPT_VERSION = "1.0.1";
+  const SCRIPT_VERSION = "1.0.2";
   if (window.__copyInstagramImageScriptVersion === SCRIPT_VERSION) return;
   window.__copyInstagramImageScriptVersion = SCRIPT_VERSION;
 
@@ -68,7 +68,7 @@
       if (!shareButton.parentElement || shareButton.parentElement.querySelector('[data-copy-instagram-camera="true"]')) continue;
 
       const post = findPostRoot(shareButton) || shareButton.closest("article") || shareButton.parentElement.parentElement;
-      if (!post || ![...post.querySelectorAll("img")].some((img) => img.currentSrc && img.naturalWidth > 150 && img.naturalHeight > 150)) continue;
+      if (!isPhotoPost(post)) continue;
 
       const cameraButton = shareButton.cloneNode(true);
       cameraButton.removeAttribute("data-testid");
@@ -90,7 +90,7 @@
   }
 
   function addCopyImageMenuItem() {
-    if (!lastPostMenuButton?.isConnected || !lastPostRoot?.isConnected) return;
+    if (!lastPostMenuButton?.isConnected || !isPhotoPost(lastPostRoot)) return;
     const menu = findOpenPostMenu();
     if (!menu || menu.querySelector('[data-copy-instagram-menu-copy="true"]')) return;
     const copyLinkItem = [...menu.querySelectorAll('[role="menuitem"], button, [role="button"]')]
@@ -274,6 +274,14 @@
     return null;
   }
 
+  function isPhotoPost(root) {
+    if (!root || root.querySelector("video")) return false;
+    return [...root.querySelectorAll("img")].some((image) =>
+      image.currentSrc && image.naturalWidth > 150 && image.naturalHeight > 150 &&
+      getVisibleImageArea(image, root) > 0 && getComputedStyle(image).visibility !== "hidden"
+    );
+  }
+
   function getPostImageUrl(root) {
     if (!root) return null;
     const images = [...root.querySelectorAll("img")]
@@ -340,3 +348,4 @@
     setTimeout(() => toast.remove(), 2600);
   }
 })();
+

@@ -1,5 +1,5 @@
 (() => {
-  const SCRIPT_VERSION = "1.0.5";
+  const SCRIPT_VERSION = "1.0.6";
   if (window.__copyInstagramImageScriptVersion === SCRIPT_VERSION) return;
   window.__copyInstagramImageScriptVersion = SCRIPT_VERSION;
 
@@ -117,15 +117,9 @@
   }
 
   function insertAfterShareCount(shareButton, saveButton, cameraButton, post) {
-    let branch = shareButton;
-    for (let parent = shareButton.parentElement; parent && post.contains(parent); branch = parent, parent = parent.parentElement) {
-      const siblings = [...parent.children];
-      const branchIndex = siblings.indexOf(branch);
-      const count = siblings.slice(branchIndex + 1).find(isEngagementCount);
-      if (count) {
-        count.after(cameraButton);
-        return;
-      }
+    if (!post.closest('[role="dialog"]')) {
+      shareButton.after(cameraButton);
+      return;
     }
 
     if (saveButton && post.contains(saveButton)) {
@@ -149,11 +143,6 @@
     let branch = descendant;
     while (branch?.parentElement && branch.parentElement !== ancestor) branch = branch.parentElement;
     return branch?.parentElement === ancestor ? branch : null;
-  }
-
-  function isEngagementCount(element) {
-    const label = getAccessibleLabel(element).trim();
-    return /^\d[\d.,\s\u00a0]*(?:mil(?:h(?:ão|ões))?|k|m)?(?:\s+(?:compartilhamentos?|shares?))?$/i.test(label);
   }
 
   function getAccessibleLabel(button) {

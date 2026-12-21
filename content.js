@@ -1,14 +1,10 @@
 (() => {
-  const SCRIPT_VERSION = "1.0.2";
+  const SCRIPT_VERSION = "1.0.3";
   if (window.__copyInstagramImageScriptVersion === SCRIPT_VERSION) return;
   window.__copyInstagramImageScriptVersion = SCRIPT_VERSION;
 
   let lastPostRoot = null;
   let lastPostMenuButton = null;
-
-  const imageOverlayObserver = new MutationObserver(removeImageOverlays);
-  imageOverlayObserver.observe(document.documentElement, { childList: true, subtree: true });
-  removeImageOverlays();
 
   const cameraButtonObserver = new MutationObserver(addCameraButtons);
   cameraButtonObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -34,30 +30,6 @@
   const postMenuObserver = new MutationObserver(addCopyImageMenuItem);
   postMenuObserver.observe(document.documentElement, { childList: true, subtree: true });
   addCopyImageMenuItem();
-
-  function removeImageOverlays() {
-    document.querySelectorAll("div:has(> img)").forEach((container) => {
-      const image = container.querySelector(":scope > img");
-      if (!image?.currentSrc) return;
-      for (const sibling of [container.previousElementSibling, container.nextElementSibling]) {
-        if (!isEmptyDiv(sibling) || !overlaps(sibling, container)) continue;
-        sibling.remove();
-      }
-    });
-  }
-
-  function isEmptyDiv(element) {
-    return element?.tagName === "DIV" && element.childElementCount === 0 && element.textContent.trim() === "";
-  }
-
-  function overlaps(aElement, bElement) {
-    const style = getComputedStyle(aElement);
-    if (style.position !== "absolute" && style.position !== "fixed") return false;
-    const a = aElement.getBoundingClientRect();
-    const b = bElement.getBoundingClientRect();
-    return Math.min(a.right, b.right) > Math.max(a.left, b.left) &&
-      Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top);
-  }
 
   function addCameraButtons() {
     const buttons = [...document.querySelectorAll('button, [role="button"]')];

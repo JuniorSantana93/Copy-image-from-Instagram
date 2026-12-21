@@ -1,5 +1,5 @@
 (() => {
-  const SCRIPT_VERSION = "1.0.3";
+  const SCRIPT_VERSION = "1.0.4";
   if (window.__copyInstagramImageScriptVersion === SCRIPT_VERSION) return;
   window.__copyInstagramImageScriptVersion = SCRIPT_VERSION;
 
@@ -49,6 +49,10 @@
       cameraButton.setAttribute("aria-label", copyImageLabel);
       cameraButton.setAttribute("title", copyImageLabel);
       cameraButton.setAttribute("type", "button");
+      cameraButton.style.display = "inline-flex";
+      cameraButton.style.alignItems = "center";
+      cameraButton.style.justifyContent = "center";
+      cameraButton.style.flex = "0 0 auto";
       cameraButton.replaceChildren(createCameraIcon());
       cameraButton.addEventListener("click", (event) => {
         event.preventDefault();
@@ -122,12 +126,29 @@
         count.after(cameraButton);
         return;
       }
-      if (saveButton?.parentElement === parent) {
-        saveButton.before(cameraButton);
-        return;
+    }
+
+    if (saveButton && post.contains(saveButton)) {
+      const ancestors = new Set();
+      for (let node = shareButton; node && post.contains(node); node = node.parentElement) ancestors.add(node);
+      for (let node = saveButton; node && post.contains(node); node = node.parentElement) {
+        if (!ancestors.has(node)) continue;
+        const shareBranch = getChildBranch(node, shareButton);
+        const saveBranch = getChildBranch(node, saveButton);
+        if (shareBranch && saveBranch && shareBranch.parentElement === saveBranch.parentElement) {
+          shareBranch.after(cameraButton);
+          return;
+        }
       }
     }
+
     shareButton.after(cameraButton);
+  }
+
+  function getChildBranch(ancestor, descendant) {
+    let branch = descendant;
+    while (branch?.parentElement && branch.parentElement !== ancestor) branch = branch.parentElement;
+    return branch?.parentElement === ancestor ? branch : null;
   }
 
   function isEngagementCount(element) {

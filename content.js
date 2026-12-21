@@ -1,5 +1,5 @@
 (() => {
-  const SCRIPT_VERSION = "1.0.4";
+  const SCRIPT_VERSION = "1.0.5";
   if (window.__copyInstagramImageScriptVersion === SCRIPT_VERSION) return;
   window.__copyInstagramImageScriptVersion = SCRIPT_VERSION;
 
@@ -37,10 +37,10 @@
     for (const shareButton of buttons) {
       if (openPostMenu?.contains(shareButton)) continue;
       if (!matchesLocalizedLabel(shareButton, "shareButtonLabels")) continue;
-      if (!shareButton.parentElement || shareButton.parentElement.querySelector('[data-copy-instagram-camera="true"]')) continue;
 
       const post = findPostRoot(shareButton) || shareButton.closest("article") || shareButton.parentElement.parentElement;
       if (!isPhotoPost(post)) continue;
+      if (post.querySelector('[data-copy-instagram-camera="true"]')) continue;
 
       const cameraButton = shareButton.cloneNode(true);
       cameraButton.removeAttribute("data-testid");

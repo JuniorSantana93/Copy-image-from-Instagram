@@ -1,6 +1,6 @@
 # Copiar imagem do Instagram
 
-Extensão Manifest V3 para Chrome. Adiciona um ícone branco de câmera, no estilo do Instagram, depois da contagem de compartilhamentos na linha de ações da publicação. Clique nele para copiar a foto que está visível, incluindo a imagem atual de um carrossel. Também adiciona a opção de texto **Copiar imagem** acima de **Copiar link** no menu de três pontos e remove camadas vazias para liberar o menu nativo de clique direito do Chrome.
+Extensão Manifest V3 para Chrome. Adiciona um ícone branco de câmera, no estilo do Instagram, depois da contagem de compartilhamentos na linha de ações da publicação. Clique nele para copiar a foto que está visível, incluindo a imagem atual de um carrossel. Também adiciona a opção de texto **Copiar imagem** acima de **Copiar link** no menu de três pontos.
 
 O ícone da câmera também identifica a extensão no Chrome. A interface segue o idioma do navegador quando há tradução disponível (inglês, português, espanhol, francês, alemão, italiano, japonês e chinês simplificado); outros idiomas usam inglês.
 

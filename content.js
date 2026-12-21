@@ -1,5 +1,5 @@
 (() => {
-  const SCRIPT_VERSION = "1.0.6";
+  const SCRIPT_VERSION = "1.0.7";
   if (window.__copyInstagramImageScriptVersion === SCRIPT_VERSION) return;
   window.__copyInstagramImageScriptVersion = SCRIPT_VERSION;
 
@@ -117,6 +117,14 @@
   }
 
   function insertAfterShareCount(shareButton, saveButton, cameraButton, post) {
+    const directSiblings = [...(shareButton.parentElement?.children || [])];
+    const shareIndex = directSiblings.indexOf(shareButton);
+    const adjacentCount = directSiblings.slice(shareIndex + 1, shareIndex + 3).find(isShareCountElement);
+    if (adjacentCount) {
+      adjacentCount.after(cameraButton);
+      return;
+    }
+
     if (!post.closest('[role="dialog"]')) {
       shareButton.after(cameraButton);
       return;
@@ -137,6 +145,11 @@
     }
 
     shareButton.after(cameraButton);
+  }
+
+  function isShareCountElement(element) {
+    const label = (element.innerText || element.textContent || "").trim();
+    return /^\d[\d.,\s\u00a0]*(?:mil(?:h(?:ão|ões))?|k|m)?(?:\s+(?:compartilhamentos?|shares?))?$/i.test(label);
   }
 
   function getChildBranch(ancestor, descendant) {

@@ -1,5 +1,5 @@
 (() => {
-  const SCRIPT_VERSION = "1.0.8";
+  const SCRIPT_VERSION = "1.0.9";
   if (window.__copyInstagramImageScriptVersion === SCRIPT_VERSION) return;
   window.__copyInstagramImageScriptVersion = SCRIPT_VERSION;
 
@@ -10,7 +10,37 @@
     if (message?.type === "COPY_IMDB_CONTEXT_IMAGE" && message.url) copyImageUrl(message.url);
   });
 
+  if (location.hostname === "www.imdb.com") {
+    let lastImdbContextImageUrl = null;
+    document.addEventListener("contextmenu", (event) => {
+      lastImdbContextImageUrl = findImdbImageUrlAtPoint(event.clientX, event.clientY);
+    }, true);
+    chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      if (message?.type !== "GET_IMDB_CONTEXT_IMAGE") return;
+      sendResponse(lastImdbContextImageUrl);
+    });
+    return;
+  }
+
   if (location.hostname !== "www.instagram.com") return;
+
+  function findImdbImageUrlAtPoint(x, y) {
+    const elements = document.elementsFromPoint(x, y);
+    for (const element of elements) {
+      const image = element.closest?.("img");
+      if (image?.currentSrc && image.naturalWidth > 100 && image.naturalHeight > 100) {
+        const rect = image.getBoundingClientRect();
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return image.currentSrc;
+      }
+    }
+    for (const element of elements) {
+      const background = getComputedStyle(element).backgroundImage;
+      const match = background.match(/url\(["']?(.*?)["']?\)/);
+      const rect = element.getBoundingClientRect();
+      if (match?.[1] && rect.width > 100 && rect.height > 100) return new URL(match[1], location.href).href;
+    }
+    return null;
+  }
 
   const cameraButtonObserver = new MutationObserver(addCameraButtons);
   cameraButtonObserver.observe(document.documentElement, { childList: true, subtree: true });

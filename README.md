@@ -16,7 +16,7 @@ O ícone da câmera também identifica a extensão no Chrome. A interface segue 
 
 - O botão de câmera na linha de ações copia a imagem principal do post.
 - A opção **Copiar imagem** nos três pontos usa a mesma rotina do botão de câmera e não exibe ícone.
-- O menu nativo do Chrome depende de a publicação conter um elemento `<img>` e de não haver uma camada bloqueando o clique.
+- No IMDb, **Copiar imagem** também funciona quando o visualizador da imagem não é reconhecido pelo Chrome como um elemento de imagem.
 - Vídeos, imagens desenhadas em canvas e conteúdo sem elemento `<img>` continuam fora do menu nativo de imagem.
 
 

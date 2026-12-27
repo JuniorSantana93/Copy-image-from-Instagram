@@ -1,18 +1,3 @@
-const PHOTO_MENU_URLS = [
-  "https://www.instagram.com/",
-  "https://www.instagram.com/p/*",
-  "https://www.imdb.com/*"
-];
-const PHOTO_MENU_ITEMS = [
-  { id: "open-image-new-tab", message: "contextOpenImage" },
-  { id: "save-image-as", message: "contextSaveImage" },
-  { id: "copy-image", message: "copyImage" },
-  { id: "copy-image-address", message: "contextCopyImageAddress" },
-  { id: "search-image-google", message: "contextSearchImage" }
-];
-
-chrome.runtime.onInstalled.addListener(createPhotoContextMenu);
-
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "DOWNLOAD_CONTEXT_URL" && message.url) {
     downloadContextUrl(message.url)
@@ -26,51 +11,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     .catch((error) => sendResponse({ ok: false, error: error.message || chrome.i18n.getMessage("imageLoadFailed") || "Could not load the photo." }));
   return true;
 });
-
-chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (!tab?.id || !PHOTO_MENU_ITEMS.some((item) => item.id === info.menuItemId)) return;
-  chrome.tabs.sendMessage(tab.id, { type: "GET_PHOTO_CONTEXT_TARGET" }, (target) => {
-    if (chrome.runtime.lastError || !target?.imageUrl) return;
-    runPhotoContextAction(info.menuItemId, target.imageUrl, tab.id);
-  });
-});
-
-function createPhotoContextMenu() {
-  chrome.contextMenus.removeAll(() => {
-    for (const item of PHOTO_MENU_ITEMS) {
-      chrome.contextMenus.create({
-        id: item.id,
-        title: chrome.i18n.getMessage(item.message),
-        contexts: ["page", "image"],
-        documentUrlPatterns: PHOTO_MENU_URLS
-      });
-    }
-  });
-}
-
-async function runPhotoContextAction(action, imageUrl, tabId) {
-  try {
-    switch (action) {
-      case "open-image-new-tab":
-        await chrome.tabs.create({ url: imageUrl });
-        break;
-      case "save-image-as":
-        await downloadContextUrl(imageUrl);
-        break;
-      case "copy-image":
-        chrome.tabs.sendMessage(tabId, { type: "COPY_CONTEXT_IMAGE", url: imageUrl });
-        break;
-      case "copy-image-address":
-        chrome.tabs.sendMessage(tabId, { type: "COPY_CONTEXT_IMAGE_ADDRESS", url: imageUrl });
-        break;
-      case "search-image-google":
-        await chrome.tabs.create({ url: `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(imageUrl)}` });
-        break;
-    }
-  } catch {
-    chrome.tabs.sendMessage(tabId, { type: "SHOW_CONTEXT_ERROR" });
-  }
-}
 
 async function downloadContextUrl(url) {
   const parsedUrl = new URL(url);

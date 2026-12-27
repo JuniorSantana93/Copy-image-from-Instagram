@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extensionName__",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "__MSG_extensionDescription__",
   "icons": {
     "16": "icons/camera16.png",
@@ -17,7 +17,7 @@
       "32": "icons/camera32.png"
     }
   },
-  "permissions": ["clipboardWrite", "downloads", "contextMenus"],
+  "permissions": ["clipboardWrite", "downloads"],
   "host_permissions": [
     "https://*.cdninstagram.com/*",
     "https://*.fbcdn.net/*",

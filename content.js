@@ -1,10 +1,16 @@
 (() => {
-  const SCRIPT_VERSION = "1.0.7";
+  const SCRIPT_VERSION = "1.0.8";
   if (window.__copyInstagramImageScriptVersion === SCRIPT_VERSION) return;
   window.__copyInstagramImageScriptVersion = SCRIPT_VERSION;
 
   let lastPostRoot = null;
   let lastPostMenuButton = null;
+
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message?.type === "COPY_IMDB_CONTEXT_IMAGE" && message.url) copyImageUrl(message.url);
+  });
+
+  if (location.hostname !== "www.instagram.com") return;
 
   const cameraButtonObserver = new MutationObserver(addCameraButtons);
   cameraButtonObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -343,4 +349,5 @@
     setTimeout(() => toast.remove(), 2600);
   }
 })();
+
 

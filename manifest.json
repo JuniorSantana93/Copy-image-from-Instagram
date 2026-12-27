@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extensionName__",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "__MSG_extensionDescription__",
   "icons": {
     "16": "icons/camera16.png",
@@ -17,17 +17,18 @@
       "32": "icons/camera32.png"
     }
   },
-  "permissions": ["clipboardWrite"],
+  "permissions": ["clipboardWrite", "downloads"],
   "host_permissions": [
     "https://*.cdninstagram.com/*",
-    "https://*.fbcdn.net/*"
+    "https://*.fbcdn.net/*",
+    "https://*.media-amazon.com/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*"],
+      "matches": ["https://www.instagram.com/*", "https://www.imdb.com/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
     }

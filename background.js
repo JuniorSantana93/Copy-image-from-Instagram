@@ -1,11 +1,26 @@
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type !== "COPY_INSTAGRAM_IMAGE_URL" || !message.url) return;
+  if (!message?.url) return;
+
+  if (message.type === "DOWNLOAD_CONTEXT_URL") {
+    downloadContextUrl(message.url)
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => sendResponse({ ok: false, error: error.message || "Could not start the download." }));
+    return true;
+  }
+
+  if (message.type !== "COPY_INSTAGRAM_IMAGE_URL") return;
 
   fetchImageAsBase64(message.url)
     .then((image) => sendResponse({ ok: true, ...image }))
     .catch((error) => sendResponse({ ok: false, error: error.message || chrome.i18n.getMessage("imageLoadFailed") || "Could not load the photo." }));
   return true;
 });
+
+async function downloadContextUrl(url) {
+  const parsedUrl = new URL(url);
+  if (parsedUrl.protocol !== "https:") throw new Error("Only secure HTTPS links can be downloaded.");
+  await chrome.downloads.download({ url: parsedUrl.href, saveAs: true });
+}
 
 async function fetchImageAsBase64(url) {
   const response = await fetch(url, { credentials: "include" });
@@ -24,3 +39,4 @@ async function fetchImageAsBase64(url) {
   }
   return { mimeType: blob.type, base64: btoa(binary) };
 }
+

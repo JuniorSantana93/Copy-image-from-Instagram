@@ -7,6 +7,22 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   return true;
 });
 
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: "imdb-copy-image",
+      title: chrome.i18n.getMessage("copyImage") || "Copy image",
+      contexts: ["image"],
+      documentUrlPatterns: ["https://www.imdb.com/*"]
+    });
+  });
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId !== "imdb-copy-image" || !tab?.id || !info.srcUrl) return;
+  chrome.tabs.sendMessage(tab.id, { type: "COPY_IMDB_CONTEXT_IMAGE", url: info.srcUrl });
+});
+
 async function fetchImageAsBase64(url) {
   const response = await fetch(url, { credentials: "include" });
   if (!response.ok) {
@@ -24,3 +40,4 @@ async function fetchImageAsBase64(url) {
   }
   return { mimeType: blob.type, base64: btoa(binary) };
 }
+

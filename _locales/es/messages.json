@@ -3,12 +3,6 @@
   "extensionDescription": { "message": "Copia fotos de Instagram desde la fila de acciones o el menú contextual de la publicación." },
   "actionTitle": { "message": "Copiar la foto visible de Instagram" },
   "copyImage": { "message": "Copiar imagen" },
-  "contextOpenImage": { "message": "Abrir imagen en una pestaña nueva" },
-  "contextSaveImage": { "message": "Guardar imagen como..." },
-  "contextCopyImageAddress": { "message": "Copiar dirección de la imagen" },
-  "contextSearchImage": { "message": "Buscar imagen con Google" },
-  "contextImageAddressCopied": { "message": "Dirección de la imagen copiada" },
-  "contextDownloadFailed": { "message": "No se pudo iniciar la descarga." },
   "copyLink": { "message": "Copiar enlace" },
   "imageCopied": { "message": "Imagen copiada" },
   "imageNotFound": { "message": "No se encontró una foto en esta publicación." },
@@ -23,4 +17,3 @@
   "saveButtonLabels": { "message": "guardar" },
   "copyLinkLabels": { "message": "copiar enlace|copiar link" }
 }
-

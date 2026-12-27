@@ -3,12 +3,6 @@
   "extensionDescription": { "message": "Copy Instagram photos from the post action row or context menu." },
   "actionTitle": { "message": "Copy the displayed Instagram photo" },
   "copyImage": { "message": "Copy image" },
-  "contextOpenImage": { "message": "Open image in new tab" },
-  "contextSaveImage": { "message": "Save image as..." },
-  "contextCopyImageAddress": { "message": "Copy image address" },
-  "contextSearchImage": { "message": "Search image with Google" },
-  "contextImageAddressCopied": { "message": "Image address copied" },
-  "contextDownloadFailed": { "message": "Could not start the download." },
   "copyLink": { "message": "Copy link" },
   "imageCopied": { "message": "Image copied" },
   "imageNotFound": { "message": "Could not find a photo in this post." },
@@ -23,4 +17,3 @@
   "saveButtonLabels": { "message": "save" },
   "copyLinkLabels": { "message": "copy link" }
 }
-

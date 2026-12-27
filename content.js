@@ -30,12 +30,37 @@
   const postMenuObserver = new MutationObserver(addCopyImageMenuItem);
   postMenuObserver.observe(document.documentElement, { childList: true, subtree: true });
   addCopyImageMenuItem();
-  document.addEventListener("contextmenu", handleImageContextMenu, true);
-  document.addEventListener("pointerdown", closeContextMenuFromOutside, true);
-  document.addEventListener("keydown", closeContextMenuFromKeyboard, true);
+  let lastContextTarget = null;
+  document.addEventListener("contextmenu", capturePhotoContext, true);
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message?.type === "GET_PHOTO_CONTEXT_TARGET") {
+      sendResponse(lastContextTarget);
+      return;
+    }
+    if (message?.type === "COPY_CONTEXT_IMAGE" && message.url) {
+      copyImageUrl(message.url);
+      sendResponse({ ok: true });
+      return;
+    }
+    if (message?.type === "COPY_CONTEXT_TEXT" && message.text) {
+      navigator.clipboard.writeText(message.text)
+        .then(() => {
+          showToast(localizedMessage(message.successKey || "contextLinkCopied", "Copied"));
+          sendResponse({ ok: true });
+        })
+        .catch((error) => {
+          showToast(error.message || localizedMessage("copyFailed", "Copy failed."));
+          sendResponse({ ok: false });
+        });
+      return true;
+    }
+    if (message?.type === "SHOW_CONTEXT_ERROR") {
+      showToast(localizedMessage("contextDownloadFailed", "Could not start the download."));
+    }
+  });
 
-  function handleImageContextMenu(event) {
-    if (event.target.closest?.("[data-copy-instagram-context-menu]")) return;
+  function capturePhotoContext(event) {
+    lastContextTarget = null;
     const image = findImageAtPoint(event.clientX, event.clientY);
     if (!image) return;
 
@@ -44,16 +69,14 @@
       if (/^\/direct(?:\/|$)/i.test(location.pathname) || image.closest('[role="dialog"]')) return;
       post = image.closest("article");
       if (!isPhotoPost(post) || !post.contains(image)) return;
-    } else if (!isImdbPage() || !isUsableContextImage(image)) {
+    } else if (!isImdbPage()) {
       return;
     }
 
-    const imageUrl = image.currentSrc || image.src;
-    if (!imageUrl) return;
-    const linkUrl = getContextLinkUrl(image, post);
-    event.preventDefault();
-    event.stopPropagation();
-    showImageContextMenu(event.clientX, event.clientY, { imageUrl, linkUrl });
+    lastContextTarget = {
+      imageUrl: image.currentSrc || image.src,
+      linkUrl: getContextLinkUrl(image, post)
+    };
   }
 
   function isInstagramPage() {
@@ -95,106 +118,6 @@
     }
     const imageLink = image.closest("a[href]");
     return imageLink ? new URL(imageLink.href, location.href).href : location.href;
-  }
-
-  function showImageContextMenu(x, y, target) {
-    hideImageContextMenu();
-    const menu = document.createElement("div");
-    menu.dataset.copyInstagramContextMenu = "true";
-    menu.setAttribute("role", "menu");
-    Object.assign(menu.style, {
-      position: "fixed", zIndex: "2147483647", minWidth: "300px", maxWidth: "360px",
-      maxHeight: "80vh", overflowY: "auto", padding: "4px 0", background: "#202124",
-      color: "#f1f3f4", border: "1px solid #3c4043", borderRadius: "4px",
-      boxShadow: "0 4px 12px #0008", font: "13px Arial, sans-serif"
-    });
-
-    const actions = [
-      { label: localizedMessage("contextSaveLink", "Save link as..."), action: () => downloadUrl(target.linkUrl) },
-      { label: localizedMessage("contextCopyLinkAddress", "Copy link address"), action: () => copyText(target.linkUrl, localizedMessage("contextLinkCopied", "Link address copied")) },
-      { label: localizedMessage("contextCopyCleanLink", "Copy clean link"), action: () => copyText(cleanUrl(target.linkUrl), localizedMessage("contextLinkCopied", "Link address copied")) },
-      { separator: true },
-      { label: localizedMessage("contextOpenImage", "Open image in new tab"), action: () => window.open(target.imageUrl, "_blank", "noopener") },
-      { label: localizedMessage("contextSaveImage", "Save image as..."), action: () => downloadUrl(target.imageUrl) },
-      { label: localizedMessage("copyImage", "Copy image"), action: () => copyImageUrl(target.imageUrl) },
-      { label: localizedMessage("contextCopyImageAddress", "Copy image address"), action: () => copyText(target.imageUrl, localizedMessage("contextImageAddressCopied", "Image address copied")) },
-      { label: localizedMessage("contextSearchImage", "Search image with Google"), action: () => window.open(`https://lens.google.com/uploadbyurl?url=${encodeURIComponent(target.imageUrl)}`, "_blank", "noopener") }
-    ];
-
-    for (const item of actions) {
-      if (item.separator) {
-        const separator = document.createElement("div");
-        Object.assign(separator.style, { height: "1px", margin: "4px 0", background: "#3c4043" });
-        menu.append(separator);
-        continue;
-      }
-      const button = document.createElement("button");
-      button.type = "button";
-      button.setAttribute("role", "menuitem");
-      button.tabIndex = 0;
-      button.textContent = item.label;
-      Object.assign(button.style, {
-        display: "block", width: "100%", minHeight: "32px", padding: "7px 16px",
-        border: "0", background: "transparent", color: "inherit", textAlign: "left",
-        font: "inherit", whiteSpace: "nowrap", cursor: "default"
-      });
-      button.addEventListener("mouseenter", () => { button.style.background = "#3c4043"; });
-      button.addEventListener("mouseleave", () => { button.style.background = "transparent"; });
-      button.addEventListener("click", (clickEvent) => {
-        clickEvent.preventDefault();
-        clickEvent.stopPropagation();
-        hideImageContextMenu();
-        item.action();
-      });
-      menu.append(button);
-    }
-
-    document.body.append(menu);
-    const bounds = menu.getBoundingClientRect();
-    menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - bounds.width - 4))}px`;
-    menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - bounds.height - 4))}px`;
-    menu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true });
-  }
-
-  function hideImageContextMenu() {
-    document.querySelectorAll("[data-copy-instagram-context-menu]").forEach((menu) => menu.remove());
-  }
-
-  function closeContextMenuFromOutside(event) {
-    if (!event.target.closest?.("[data-copy-instagram-context-menu]")) hideImageContextMenu();
-  }
-
-  function closeContextMenuFromKeyboard(event) {
-    if (event.key === "Escape") hideImageContextMenu();
-  }
-
-  function cleanUrl(url) {
-    try {
-      const clean = new URL(url);
-      clean.search = "";
-      clean.hash = "";
-      return clean.href;
-    } catch {
-      return url;
-    }
-  }
-
-  async function copyText(text, successMessage) {
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast(successMessage);
-    } catch (error) {
-      showToast(error.message || localizedMessage("copyFailed", "Copy failed."));
-    }
-  }
-
-  async function downloadUrl(url) {
-    try {
-      const result = await chrome.runtime.sendMessage({ type: "DOWNLOAD_CONTEXT_URL", url });
-      if (!result?.ok) throw new Error(result?.error || localizedMessage("contextDownloadFailed", "Could not start the download."));
-    } catch (error) {
-      showToast(error.message || localizedMessage("contextDownloadFailed", "Could not start the download."));
-    }
   }
 
   function addCameraButtons() {

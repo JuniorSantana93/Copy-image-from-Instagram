@@ -3,6 +3,16 @@
   "extensionDescription": { "message": "投稿のアクション欄またはコンテキストメニューからInstagramの写真をコピーします。" },
   "actionTitle": { "message": "表示中のInstagram写真をコピー" },
   "copyImage": { "message": "画像をコピー" },
+  "contextSaveLink": { "message": "リンクを別名で保存..." },
+  "contextCopyLinkAddress": { "message": "リンクアドレスをコピー" },
+  "contextCopyCleanLink": { "message": "整理したリンクをコピー" },
+  "contextOpenImage": { "message": "画像を新しいタブで開く" },
+  "contextSaveImage": { "message": "画像を別名で保存..." },
+  "contextCopyImageAddress": { "message": "画像アドレスをコピー" },
+  "contextSearchImage": { "message": "Googleで画像を検索" },
+  "contextLinkCopied": { "message": "リンクアドレスをコピーしました" },
+  "contextImageAddressCopied": { "message": "画像アドレスをコピーしました" },
+  "contextDownloadFailed": { "message": "ダウンロードを開始できませんでした。" },
   "copyLink": { "message": "リンクをコピー" },
   "imageCopied": { "message": "画像をコピーしました" },
   "imageNotFound": { "message": "この投稿に写真が見つかりません。" },
@@ -17,3 +27,4 @@
   "saveButtonLabels": { "message": "保存" },
   "copyLinkLabels": { "message": "リンクをコピー" }
 }
+
